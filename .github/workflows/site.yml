@@ -1,0 +1,54 @@
+name: site
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 21 * * *" # 毎日 6:17 (日本時間)
+
+permissions: {}
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Hugo は tools/go.mod の版を、go.sum で改ざん検査してから組み立てる
+      - name: Build Hugo
+        working-directory: tools
+        env:
+          CGO_ENABLED: "0"
+        run: go build -mod=readonly -o ../bin/hugo github.com/gohugoio/hugo
+      # 取得に失敗すると、ここで止まり、公開中のサイトはそのまま残る
+      - name: Build site
+        run: ./bin/hugo --minify
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+          retention-days: 7
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
