@@ -1,0 +1,39 @@
+{{- /* はてなブログの Atom フィードから新着記事を返す。取得できなければビルドを止め、公開中のサイトを残す。 */ -}}
+{{- $items := slice -}}
+{{- $url := site.Params.notesFeed -}}
+{{- with try (resources.GetRemote $url) -}}
+  {{- with .Err -}}
+    {{- errorf "ブログのフィードを取得できません: %s" . -}}
+  {{- else with .Value -}}
+    {{- $feed := .Content | transform.Unmarshal (dict "format" "xml") -}}
+    {{- $entries := $feed.entry | default slice -}}
+    {{- if not (reflect.IsSlice $entries) }}{{ $entries = slice $entries }}{{ end -}}
+    {{- range first site.Params.notesCount $entries -}}
+      {{- $links := .link -}}
+      {{- if not (reflect.IsSlice $links) }}{{ $links = slice $links }}{{ end -}}
+      {{- $href := "" }}{{ $image := "" -}}
+      {{- range $links -}}
+        {{- if eq (index . "-rel") "enclosure" }}{{ $image = index . "-href" }}{{ else if not $href }}{{ $href = index . "-href" }}{{ end -}}
+      {{- end -}}
+      {{- $cats := .category | default slice -}}
+      {{- if not (reflect.IsSlice $cats) }}{{ $cats = slice $cats }}{{ end -}}
+      {{- $cat := "" }}{{ with index $cats 0 }}{{ $cat = index . "-term" }}{{ end -}}
+      {{- $summary := .summary -}}
+      {{- if reflect.IsMap $summary }}{{ $summary = index $summary "#text" }}{{ end -}}
+      {{- if strings.HasPrefix $href "https://notes.levolution.info/" -}}
+        {{- $items = $items | append (dict
+          "title" (strings.TrimSpace .title)
+          "url" $href
+          "date" (time.AsTime .published)
+          "category" $cat
+          "summary" (truncate 90 (plainify (string $summary)))
+          "image" (partial "data/image.html" $image)
+        ) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- errorf "ブログのフィードが見つかりません: %s" $url -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $items }}{{ errorf "ブログの記事が 0 件でした" }}{{ end -}}
+{{- return $items -}}

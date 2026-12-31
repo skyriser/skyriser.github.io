@@ -1,0 +1,32 @@
+baseURL = "https://levolution.info/"
+locale = "ja-JP"
+defaultContentLanguage = "ja"
+title = "levolution.info"
+timeZone = "Asia/Tokyo"
+disableKinds = ["taxonomy", "term", "section", "rss"]
+enableRobotsTXT = true
+
+[outputs]
+home = ["html", "json"]
+
+[params]
+description = "@skyriser personal portal / 'Levo Lution' official web"
+notesFeed = "https://notes.levolution.info/feed"
+notesCount = 6
+# チャンネルのアップロード動画の再生リスト (チャンネル ID の先頭 UC を UU に変えたもの)
+youtubePlaylist = "UUsMDEQsQcAf9ov4uKSi-wCA"
+
+# 手元の hugo server でも、取得した記事を 12 時間で取り直す
+[caches.getresource]
+maxAge = "12h"
+
+# ビルド中に接続してよい相手はここに書いたものだけ
+[security.http]
+urls = [
+  '^https://notes\.levolution\.info/feed$',
+  '^https://cdn\.image\.st-hatena\.com/',
+]
+[security.funcs]
+getenv = ['none']
+[security.exec]
+allow = ['none']

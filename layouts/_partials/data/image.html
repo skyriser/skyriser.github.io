@@ -1,0 +1,14 @@
+{{- /* 記事の画像を縮小して自サイトに置く。画像だけの失敗ではビルドを止めない。 */ -}}
+{{- $out := false -}}
+{{- with . -}}
+  {{- with try (resources.GetRemote .) -}}
+    {{- with .Err -}}
+      {{- warnf "記事の画像を取得できません: %s" . -}}
+    {{- else with .Value -}}
+      {{- if in (slice "image/jpeg" "image/png" "image/webp") .MediaType.Type -}}
+        {{- $out = .Process "fill 720x480 Center jpg q80 #ffffff" -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

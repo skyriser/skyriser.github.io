@@ -1,0 +1,39 @@
+{{ define "main" }}
+{{- $notes := partialCached "data/notes.html" . }}
+{{- $stars := resources.Get "img/milkyway.jpg" }}
+<header class="hero">
+<img class="bg" src="{{ $stars.RelPermalink }}" width="{{ $stars.Width }}" height="{{ $stars.Height }}" alt="" fetchpriority="high">
+<div class="bar wrap">
+<nav><a href="#notes">Notes</a><a href="#music">Music</a><a href="#about">About</a></nav></div>
+<div class="lead wrap">
+<div class="name"><h1>{{ site.Title }}</h1>
+<p class="tagline">{{ site.Params.description }}</p></div>
+</div>
+</header>
+<main>
+<section id="notes">
+<div class="wrap">
+<div class="head"><h2>Notes (Blog)</h2><a href="https://notes.levolution.info/">すべて見る</a></div>
+{{- range $notes }}
+<a class="note" href="{{ .url }}">
+<time datetime="{{ .date.Format "2006-01-02" }}">{{ .date.Format "2006.01.02" }}</time>
+<span class="pic">{{ with .image }}<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">{{ end }}</span>
+<span class="text"><strong>{{ .title }}</strong><span>{{ .summary }}</span></span></a>
+{{- end }}
+</div>
+</section>
+<section id="music" class="wrap">
+<div class="head"><h2>Latest Music</h2><a href="https://www.youtube.com/@skyriser">すべて見る</a></div>
+<iframe class="player" src="https://www.youtube-nocookie.com/embed/videoseries?list={{ site.Params.youtubePlaylist }}" title="YouTube: @skyriser" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</section>
+<section id="about">
+<div class="bio wrap"><h2>About</h2>
+<p>a.k.a. "Lix", "skyriser" or "すかい"</p>
+<div class="links">
+{{- range hugo.Data.links }}
+<a href="{{ .url }}"><strong>{{ .name }}</strong><small>{{ .note }}</small></a>
+{{- end }}
+</div></div>
+</section>
+</main>
+{{ end }}
