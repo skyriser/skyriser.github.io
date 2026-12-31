@@ -1,0 +1,14 @@
+{{- /* Resize a post image and serve it from this site. A failed image does not stop the build. */ -}}
+{{- $out := false -}}
+{{- with . -}}
+  {{- with try (resources.GetRemote .) -}}
+    {{- with .Err -}}
+      {{- warnf "Could not fetch a post image: %s" . -}}
+    {{- else with .Value -}}
+      {{- if in (slice "image/jpeg" "image/png" "image/webp") .MediaType.Type -}}
+        {{- $out = .Process "fill 720x480 Center jpg q80 #ffffff" -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}
