@@ -1,9 +1,9 @@
-{{- /* 記事の画像を縮小して自サイトに置く。画像だけの失敗ではビルドを止めない。 */ -}}
+{{- /* Resize a post image and serve it from this site. A failed image does not stop the build. */ -}}
 {{- $out := false -}}
 {{- with . -}}
   {{- with try (resources.GetRemote .) -}}
     {{- with .Err -}}
-      {{- warnf "記事の画像を取得できません: %s" . -}}
+      {{- warnf "Could not fetch a post image: %s" . -}}
     {{- else with .Value -}}
       {{- if in (slice "image/jpeg" "image/png" "image/webp") .MediaType.Type -}}
         {{- $out = .Process "fill 720x480 Center jpg q80 #ffffff" -}}

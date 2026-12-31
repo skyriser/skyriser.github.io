@@ -1,6 +1,6 @@
 //go:build tools
 
-// Hugo を直接の依存として記録し、Dependabot の更新対象にする。
+// Package tools records Hugo as a direct dependency so Dependabot can update it.
 package tools
 
 import _ "github.com/gohugoio/hugo"

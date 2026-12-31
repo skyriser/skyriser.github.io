@@ -1,9 +1,9 @@
-{{- /* はてなブログの Atom フィードから新着記事を返す。取得できなければビルドを止め、公開中のサイトを残す。 */ -}}
+{{- /* Return the latest posts from the blog feed. A failure stops the build, so the published site stays up. */ -}}
 {{- $items := slice -}}
 {{- $url := site.Params.notesFeed -}}
 {{- with try (resources.GetRemote $url) -}}
   {{- with .Err -}}
-    {{- errorf "ブログのフィードを取得できません: %s" . -}}
+    {{- errorf "Could not fetch the blog feed: %s" . -}}
   {{- else with .Value -}}
     {{- $feed := .Content | transform.Unmarshal (dict "format" "xml") -}}
     {{- $entries := $feed.entry | default slice -}}
@@ -32,8 +32,8 @@
       {{- end -}}
     {{- end -}}
   {{- else -}}
-    {{- errorf "ブログのフィードが見つかりません: %s" $url -}}
+    {{- errorf "Blog feed not found: %s" $url -}}
   {{- end -}}
 {{- end -}}
-{{- if not $items }}{{ errorf "ブログの記事が 0 件でした" }}{{ end -}}
+{{- if not $items }}{{ errorf "The blog feed has no posts" }}{{ end -}}
 {{- return $items -}}

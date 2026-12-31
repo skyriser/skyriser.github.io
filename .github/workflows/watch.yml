@@ -3,12 +3,12 @@ name: watch
 on:
   workflow_dispatch:
   schedule:
-    - cron: "43 0 * * 1" # 毎週月曜 9:43 (日本時間)
+    - cron: "43 0 * * 1" # 09:43 JST, every Monday
 
 permissions: {}
 
 jobs:
-  # サイトが 3 日以上更新されていなければ Issue で知らせる
+  # Open an issue if the site has not been rebuilt for 3 days
   freshness:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -17,18 +17,18 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITLE: サイトの自動更新が止まっています
+      TITLE: Site updates have stopped
     steps:
       - run: |
           built=$(curl -fsS --retry 3 https://levolution.info/index.json | jq -r .built) || built=""
           age=$(( ( $(date +%s) - $(date -d "${built:-1970-01-01}" +%s) ) / 86400 ))
-          echo "最終更新: ${built:-不明} (${age} 日前)"
+          echo "Last build: ${built:-unknown} (${age} days ago)"
           [ "$age" -lt 3 ] && exit 0
           open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq length)
           [ "$open" -gt 0 ] && exit 0
-          gh issue create --title "$TITLE" --body "最終更新: ${built:-不明}。原因は [site の実行履歴](https://github.com/$GH_REPO/actions/workflows/site.yml) で確認できます。"
+          gh issue create --title "$TITLE" --body "Last build: ${built:-unknown}. See the [workflow runs](https://github.com/$GH_REPO/actions/workflows/site.yml)."
 
-  # 公開リポジトリの定期実行は 60 日間動きがないと止まるため、40 日で小さなコミットを入れる
+  # Scheduled workflows are disabled after 60 days without activity, so commit after 40
   heartbeat:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,7 +40,7 @@ jobs:
           ref: master
       - run: |
           age=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
-          echo "最後のコミットから ${age} 日"
+          echo "${age} days since the last commit"
           [ "$age" -lt 40 ] && exit 0
           date -u +%F > .github/heartbeat
           git config user.name "github-actions[bot]"
